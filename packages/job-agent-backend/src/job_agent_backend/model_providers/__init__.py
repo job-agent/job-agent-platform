@@ -24,6 +24,8 @@ from .providers import (
     OpenAIProvider,
     TransformersProvider,
     OllamaProvider,
+    BedrockProvider,
+    BedrockEmbeddingsProvider,
 )
 from .contracts.provider_interface import IModelProvider
 from .registry import ModelRegistry
@@ -39,4 +41,6 @@ __all__ = [
     "OpenAIProvider",
     "TransformersProvider",
     "OllamaProvider",
+    "BedrockProvider",
+    "BedrockEmbeddingsProvider",
 ]

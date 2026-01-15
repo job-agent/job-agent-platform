@@ -1,15 +1,72 @@
 """Local dependency injection container for model providers."""
 
-from typing import Any, Callable, Dict
+import os
+from typing import Any, Callable, Dict, List, Tuple
 
 from dependency_injector import containers, providers
 
 from .factory import ModelFactory
 from ..contracts.model_factory_interface import IModelFactory
 from .mappers import MODEL_PROVIDER_MAP, PROVIDER_MAP
-from .providers import OllamaProvider, TransformersProvider
+from .providers import (
+    OllamaProvider,
+    TransformersProvider,
+    BedrockProvider,
+    BedrockEmbeddingsProvider,
+)
+from .providers.base import BaseModelProvider
 from .registry import ModelRegistry
 from .contracts.registry_interface import IModelRegistry
+
+
+def _use_bedrock() -> bool:
+    """Determine if Bedrock should be used based on environment.
+
+    Returns True if:
+    - USE_BEDROCK=true is set explicitly, OR
+    - Running in AWS (AWS_EXECUTION_ENV is set by ECS)
+    """
+    use_bedrock_env = os.getenv("USE_BEDROCK", "").lower()
+    if use_bedrock_env in ("true", "1", "yes"):
+        return True
+    if os.getenv("AWS_EXECUTION_ENV"):
+        return True
+    return False
+
+
+def _get_llm_provider() -> BaseModelProvider:
+    """Get the default LLM provider based on environment."""
+    if _use_bedrock():
+        return BedrockProvider(
+            model_name="anthropic.claude-3-sonnet-20240229-v1:0",
+            temperature=0.0,
+        )
+    return OllamaProvider(model_name="phi3:mini", temperature=0.0)
+
+
+def _get_embedding_provider() -> BaseModelProvider:
+    """Get the default embedding provider based on environment."""
+    if _use_bedrock():
+        return BedrockEmbeddingsProvider(
+            model_name="amazon.titan-embed-text-v2:0",
+        )
+    return TransformersProvider(
+        model_name="sentence-transformers/distiluse-base-multilingual-cased-v2",
+        task="embedding",
+    )
+
+
+def _get_model_providers() -> List[Tuple[str, BaseModelProvider]]:
+    """Build the list of pre-configured model providers."""
+    llm_provider = _get_llm_provider()
+    embedding_provider = _get_embedding_provider()
+
+    return [
+        ("skill-extraction", llm_provider),
+        ("pii-removal", llm_provider),
+        ("keyword-extraction", llm_provider),
+        ("embedding", embedding_provider),
+    ]
 
 
 class ModelProvidersContainer(containers.DeclarativeContainer):
@@ -17,36 +74,20 @@ class ModelProvidersContainer(containers.DeclarativeContainer):
 
     This container manages all model provider components including
     the registry with pre-configured models and the model factory.
+
+    Environment variables:
+    - USE_BEDROCK: Set to 'true' to use AWS Bedrock instead of Ollama
+    - AWS_EXECUTION_ENV: Automatically set by ECS, enables Bedrock
     """
 
     # Map providers (Object providers - return the dictionaries as-is)
     provider_map = providers.Object(PROVIDER_MAP)
     model_provider_map = providers.Object(MODEL_PROVIDER_MAP)
 
-    # Model registry with pre-configured providers
+    # Model registry with pre-configured providers (environment-aware)
     model_registry = providers.Singleton(
         ModelRegistry,
-        providers=[
-            (
-                "skill-extraction",
-                OllamaProvider(model_name="phi3:mini", temperature=0.0),
-            ),
-            (
-                "pii-removal",
-                OllamaProvider(model_name="phi3:mini", temperature=0.0),
-            ),
-            (
-                "keyword-extraction",
-                OllamaProvider(model_name="phi3:mini", temperature=0.0),
-            ),
-            (
-                "embedding",
-                TransformersProvider(
-                    model_name="sentence-transformers/distiluse-base-multilingual-cased-v2",
-                    task="embedding",
-                ),
-            ),
-        ],
+        providers=_get_model_providers(),
     )
 
     # Model factory singleton - maintains model cache

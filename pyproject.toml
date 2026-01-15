@@ -14,6 +14,10 @@ dependencies = [
 dev = [
     "pytest>=9.0.2",
     "mypy>=1.19.1",
+    # Security constraints for transitive dependencies
+    "filelock>=3.20.3",  # CVE-2026-22701
+    "urllib3>=2.6.3",  # CVE-2026-21441
+    "virtualenv>=20.36.1",  # CVE-2026-22702
 ]
 
 [tool.setuptools]

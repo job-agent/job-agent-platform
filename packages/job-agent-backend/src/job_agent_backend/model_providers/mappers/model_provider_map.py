@@ -11,4 +11,8 @@ MODEL_PROVIDER_MAP = {
     "phi3:mini": "ollama",
     # Transformers models
     "sentence-transformers/distiluse-base-multilingual-cased-v2": "transformers",
+    # AWS Bedrock models
+    "anthropic.claude-3-sonnet-20240229-v1:0": "bedrock",
+    "anthropic.claude-3-haiku-20240307-v1:0": "bedrock",
+    "amazon.titan-embed-text-v2:0": "bedrock-embeddings",
 }

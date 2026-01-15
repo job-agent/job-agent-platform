@@ -5,6 +5,8 @@ from .base import BaseModelProvider
 from .openai import OpenAIProvider
 from .ollama import OllamaProvider
 from .transformers import TransformersProvider
+from .bedrock import BedrockProvider
+from .bedrock_embeddings import BedrockEmbeddingsProvider
 
 __all__ = [
     "IModelProvider",
@@ -12,4 +14,6 @@ __all__ = [
     "OpenAIProvider",
     "OllamaProvider",
     "TransformersProvider",
+    "BedrockProvider",
+    "BedrockEmbeddingsProvider",
 ]
