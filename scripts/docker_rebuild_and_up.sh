@@ -4,8 +4,11 @@ set -e
 # Navigate to the job-agent-platform directory
 cd "$(dirname "$0")/.."
 
-echo "Building images without cache..."
-docker compose build --no-cache
+echo "Starting infrastructure services..."
+docker compose -f docker-compose.infrastructure.yml up -d
 
-echo "Starting containers with force recreate..."
-docker compose up --force-recreate "$@"
+echo "Building Telegram bot image without cache..."
+docker compose -f docker-compose.telegram_bot.yml build --no-cache
+
+echo "Starting Telegram bot container with force recreate..."
+docker compose -f docker-compose.telegram_bot.yml up --force-recreate "$@"

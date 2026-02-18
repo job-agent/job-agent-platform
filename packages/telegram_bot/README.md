@@ -64,6 +64,45 @@ Ensure the database is migrated before running the bot. The provided Docker entr
 python -m telegram_bot.main
 ```
 
+### Run Locally (Without Docker)
+
+From the monorepo root:
+
+```bash
+# 1) Create and activate a virtualenv
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+
+# 2) Install local dependencies in dependency order
+pip install -e "packages/job-agent-platform-contracts[dev]"
+pip install -e "packages/db-core[dev]"
+pip install -e "packages/cvs-repository[dev]"
+pip install -e "packages/jobs-repository[dev]"
+pip install -e "packages/essay-repository[dev]"
+pip install -e "packages/job-agent-backend[dev]"
+pip install -e "packages/telegram_bot[dev]"
+
+# 3) Start infrastructure
+docker compose -f docker-compose.infrastructure.yml up -d
+
+# 4) Apply migrations
+cd packages/jobs-repository && alembic upgrade head
+cd ../essay-repository && alembic upgrade head
+cd ../..
+
+# 5) Start a scrapper service (example: scrappers-mock repo)
+cd ../scrappers-mock && docker compose up -d
+cd ../job-agent-platform
+
+# 6) Start the bot
+python -m telegram_bot.main
+```
+
+Notes:
+- `main.py` calls `load_dotenv()`, so keep `.env` at monorepo root.
+- For local Python execution, `DATABASE_URL` and `RABBITMQ_URL` must use `localhost` hosts.
+
 After the bot starts:
 
 1. Send your CV as a PDF document to store a sanitized copy for later searches.

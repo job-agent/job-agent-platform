@@ -44,34 +44,6 @@ services:
       - job-agent-network
     restart: unless-stopped
 
-  telegram_bot:
-    build:
-      context: .
-      dockerfile: packages/telegram_bot/Dockerfile
-      ssh:
-        - default
-    container_name: telegram-bot
-    environment:
-      JOB_AGENT_BOT_TOKEN: ${JOB_AGENT_BOT_TOKEN}
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672${RABBITMQ_VHOST}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      OLLAMA_BASE_URL: http://ollama:11434
-      LANGSMITH_TRACING_V2: ${LANGSMITH_TRACING_V2}
-      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT}
-      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      ollama:
-        condition: service_started
-    networks:
-      - job-agent-network
-    restart: unless-stopped
-
-
   ollama:
     image: ollama/ollama:latest
     container_name: job-agent-ollama

@@ -51,8 +51,8 @@ git clone <this-repo>
 cd job-agent-platform
 cp .env.example .env  # Edit with your API keys
 
-# 2. Start infrastructure
-docker compose up -d postgres rabbitmq
+# 2. Start infrastructure services
+docker compose -f docker-compose.infrastructure.yml up -d
 
 # 3. Start mock scrapper service
 cd ../scrappers-mock
@@ -65,10 +65,10 @@ alembic upgrade head
 cd ../..
 
 # 5. Start the Telegram bot
-docker compose up -d telegram_bot
+docker compose -f docker-compose.telegram_bot.yml up -d
 
 # 6. Check logs
-docker compose logs telegram_bot -f
+docker compose -f docker-compose.telegram_bot.yml logs telegram_bot -f
 ```
 
 Your bot should now be running and ready to receive messages on Telegram!
@@ -81,15 +81,16 @@ Copy or rename `.env.example` to `.env` and populate it with the required variab
 
 ### 2. Start Infrastructure Services
 
-Start PostgreSQL and RabbitMQ using Docker Compose:
+Start infrastructure services using Docker Compose:
 
 ```bash
-docker compose up -d postgres rabbitmq
+docker compose -f docker-compose.infrastructure.yml up -d
 ```
 
 This will start:
 - PostgreSQL on port 5432
 - RabbitMQ on port 5672 (AMQP) and 15672 (Management UI)
+- Ollama on port 11434
 
 ### 3. Choose and Start a Scrapper Service
 
@@ -162,14 +163,33 @@ alembic upgrade head
 Using Docker Compose (recommended):
 
 ```bash
-docker compose up -d telegram_bot
+docker compose -f docker-compose.telegram_bot.yml up -d
 ```
 
-Or run directly with Python:
+Run locally with Python (without Docker):
 
 ```bash
+# From repository root
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+
+# Install local packages required by telegram_bot
+pip install -e "packages/job-agent-platform-contracts[dev]"
+pip install -e "packages/db-core[dev]"
+pip install -e "packages/cvs-repository[dev]"
+pip install -e "packages/jobs-repository[dev]"
+pip install -e "packages/essay-repository[dev]"
+pip install -e "packages/job-agent-backend[dev]"
+pip install -e "packages/telegram_bot[dev]"
+
+# Make sure infra + scrapper are running (steps 2 and 3), then run:
 python -m telegram_bot.main
 ```
+
+Notes:
+- The bot reads variables from `.env` in the repository root.
+- `DATABASE_URL` and `RABBITMQ_URL` should point to local services (`localhost`) when running the bot outside Docker.
 
 ## Required Environment Variables
 
@@ -271,7 +291,8 @@ job-agent-platform/
 │   ├── essay-repository/         # Depends on db-core
 │   ├── cvs-repository/
 │   └── job-agent-platform-contracts/
-├── docker-compose.yml
+├── docker-compose.infrastructure.yml
+├── docker-compose.telegram_bot.yml
 ├── docker-start.sh
 ├── pyproject.toml
 └── README.md
@@ -299,16 +320,16 @@ ruff check packages/*/src
 
 **Start all infrastructure services:**
 ```bash
-docker compose up -d postgres rabbitmq
+docker compose -f docker-compose.infrastructure.yml up -d
 ```
 
 **View logs:**
 ```bash
 # Platform services
-docker compose logs telegram_bot -f
+docker compose -f docker-compose.telegram_bot.yml logs telegram_bot -f
 
 # RabbitMQ
-docker compose logs rabbitmq -f
+docker compose -f docker-compose.infrastructure.yml logs rabbitmq -f
 
 # Mock scrapper service (from scrappers-mock directory)
 cd scrappers-mock && docker compose logs scrapper_service_mock -f
@@ -317,7 +338,8 @@ cd scrappers-mock && docker compose logs scrapper_service_mock -f
 **Stop services:**
 ```bash
 # Stop platform services
-docker compose down
+docker compose -f docker-compose.telegram_bot.yml down
+docker compose -f docker-compose.infrastructure.yml down
 
 # Stop mock scrapper (from scrappers-mock directory)
 cd scrappers-mock && docker compose down
@@ -376,10 +398,10 @@ If you see `ACCESS_REFUSED - Login was refused using authentication mechanism PL
 
 If services can't connect to RabbitMQ:
 
-1. Verify RabbitMQ is running: `docker compose ps rabbitmq`
-2. Check RabbitMQ logs: `docker compose logs rabbitmq`
+1. Verify RabbitMQ is running: `docker compose -f docker-compose.infrastructure.yml ps rabbitmq`
+2. Check RabbitMQ logs: `docker compose -f docker-compose.infrastructure.yml logs rabbitmq`
 3. Verify the network: `docker network ls | grep job-agent-network`
-4. Ensure all services are on the same network in docker-compose.yml
+4. Ensure both compose files use the same `job-agent-network`
 
 ### Database Migration Errors
 
@@ -395,8 +417,8 @@ If Alembic migrations fail:
 If the bot doesn't respond to messages:
 
 1. Verify `JOB_AGENT_BOT_TOKEN` is correct
-2. Check bot logs: `docker compose logs telegram_bot -f`
-3. Ensure the bot is started: `docker compose ps telegram_bot`
+2. Check bot logs: `docker compose -f docker-compose.telegram_bot.yml logs telegram_bot -f`
+3. Ensure the bot is started: `docker compose -f docker-compose.telegram_bot.yml ps telegram_bot`
 4. Verify RabbitMQ connection is established
 5. If `TELEGRAM_ALLOWED_USER_IDS` is set, verify your Telegram user ID is in the list (unauthorized users are silently ignored)
 
