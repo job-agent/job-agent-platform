@@ -14,7 +14,7 @@ from job_agent_platform_contracts.essay_repository import (
     EssayUpdate,
     EssaySearchResult,
 )
-from job_agent_backend.contracts import IModelFactory
+from job_agent_backend.contracts import IEmbeddingService
 
 
 logger = logging.getLogger(__name__)
@@ -31,16 +31,16 @@ class EssaySearchService:
     def __init__(
         self,
         repository: IEssayRepository,
-        model_factory: IModelFactory,
+        embedding_service: IEmbeddingService,
     ):
         """Initialize the search service.
 
         Args:
             repository: Essay repository for CRUD operations
-            model_factory: Factory for retrieving embedding model
+            embedding_service: Service for generating embeddings
         """
         self._repository = repository
-        self._model_factory = model_factory
+        self._embedding_service = embedding_service
 
     def search(
         self,
@@ -69,7 +69,7 @@ class EssaySearchService:
             return []
 
         # Generate query embedding
-        embedding = self._get_embedding(trimmed_query)
+        embedding = self._embedding_service.embed_query(trimmed_query)
 
         # Perform hybrid search
         return self._repository.search_hybrid(
@@ -93,12 +93,11 @@ class EssaySearchService:
 
         # Generate and store embedding
         try:
-            text = self._build_embedding_text(
+            embedding = self._embedding_service.embed_essay(
                 question=essay_data.get("question"),
                 answer=essay_data.get("answer"),
                 keywords=essay_data.get("keywords"),
             )
-            embedding = self._get_embedding(text)
             self._repository.update_embedding(essay.id, embedding)
         except Exception as e:
             logger.warning(f"Failed to generate embedding for essay {essay.id}: {e}")
@@ -127,12 +126,11 @@ class EssaySearchService:
 
         # Regenerate embedding
         try:
-            text = self._build_embedding_text(
+            embedding = self._embedding_service.embed_essay(
                 question=essay.question,
                 answer=essay.answer,
                 keywords=essay.keywords,
             )
-            embedding = self._get_embedding(text)
             self._repository.update_embedding(essay.id, embedding)
         except Exception as e:
             logger.warning(f"Failed to regenerate embedding for essay {essay.id}: {e}")
@@ -163,56 +161,14 @@ class EssaySearchService:
 
         for essay in essays:
             try:
-                text = self._build_embedding_text(
+                embedding = self._embedding_service.embed_essay(
                     question=essay.question,
                     answer=essay.answer,
                     keywords=essay.keywords,
                 )
-                embedding = self._get_embedding(text)
                 if self._repository.update_embedding(essay.id, embedding):
                     updated_count += 1
             except Exception as e:
                 logger.warning(f"Failed to backfill embedding for essay {essay.id}: {e}")
 
         return updated_count
-
-    def _build_embedding_text(
-        self,
-        question: Optional[str],
-        answer: Optional[str],
-        keywords: Optional[List[str]],
-    ) -> str:
-        """Build text for embedding from essay fields.
-
-        Args:
-            question: The essay question
-            answer: The essay answer
-            keywords: List of keywords
-
-        Returns:
-            Concatenated text for embedding
-        """
-        parts = []
-
-        if question:
-            parts.append(question)
-
-        if answer:
-            parts.append(answer)
-
-        if keywords:
-            parts.append(" ".join(keywords))
-
-        return " ".join(parts)
-
-    def _get_embedding(self, text: str) -> List[float]:
-        """Generate embedding for text using the model factory.
-
-        Args:
-            text: Text to embed
-
-        Returns:
-            Embedding vector
-        """
-        model = self._model_factory.get_model(model_id="embedding")
-        return model.embed_query(text)
