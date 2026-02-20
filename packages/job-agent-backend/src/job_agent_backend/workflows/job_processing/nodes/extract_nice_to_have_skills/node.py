@@ -37,7 +37,7 @@ def create_extract_nice_to_have_skills_node(
         description = job.get("description", "")
 
         print("\n" + "=" * 60)
-        print(f"Extracting nice-to-have skills for job ID {job_id} using OpenAI...")
+        print(f"Extracting nice-to-have skills for job ID {job_id} using Ollama...")
         print("=" * 60 + "\n")
 
         if not description:

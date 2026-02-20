@@ -59,9 +59,9 @@ class IModelFactory(Protocol):
         """Get an AI model instance based on configuration.
 
         Args:
-            model_id: ID of a pre-configured model (e.g., "default", "skill-extraction")
-            provider: Provider type ("openai", "ollama", "transformers")
-            model_name: Model name
+            model_id: ID of a pre-configured model (e.g., "skill-extraction")
+            provider: Provider type ("ollama", "transformers")
+            model_name: Model name. Defaults to "phi3:mini" when omitted together with provider.
             temperature: Generation temperature
             **kwargs: Additional provider-specific parameters
 

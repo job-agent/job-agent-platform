@@ -10,13 +10,11 @@ class TestProviderMap:
 
         assert isinstance(PROVIDER_MAP, dict)
 
-    def test_provider_map_contains_openai(self) -> None:
-        """PROVIDER_MAP maps 'openai' to OpenAIProvider."""
+    def test_provider_map_contains_only_supported_keys(self) -> None:
+        """PROVIDER_MAP contains only supported provider keys."""
         from job_agent_backend.model_providers.mappers.provider_map import PROVIDER_MAP
-        from job_agent_backend.model_providers.providers import OpenAIProvider
 
-        assert "openai" in PROVIDER_MAP
-        assert PROVIDER_MAP["openai"] is OpenAIProvider
+        assert set(PROVIDER_MAP.keys()) == {"ollama", "transformers"}
 
     def test_provider_map_contains_ollama(self) -> None:
         """PROVIDER_MAP maps 'ollama' to OllamaProvider."""

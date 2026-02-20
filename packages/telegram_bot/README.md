@@ -15,7 +15,7 @@ Telegram entry point for the Job Agent platform. The bot guides candidates throu
 
 - Python 3.9 or newer.
 - `JOB_AGENT_BOT_TOKEN` from [@BotFather](https://t.me/botfather).
-- Backend requirements satisfied for `job-agent-backend`, including `OPENAI_API_KEY`, database connectivity (`DATABASE_URL`), and any scrapper service credentials (see the backend README for details).
+- Backend requirements satisfied for `job-agent-backend`, including Ollama connectivity (`OLLAMA_BASE_URL`), database connectivity (`DATABASE_URL`), and any scrapper service credentials (see the backend README for details).
 - Optional: Docker environment if you prefer containerized execution (`Dockerfile` and `entrypoint.sh` are provided).
 
 ## Installation

@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from transformers import Pipeline as TransformersPipeline
 
     # Union of all model types that providers can return:
-    # - BaseChatModel: Chat models (ChatOpenAI, ChatOllama, etc.)
+    # - BaseChatModel: Chat models (e.g., ChatOllama)
     # - BaseLLM: LLM wrappers (HuggingFacePipeline, etc.)
     # - Embeddings: Embedding models (HuggingFaceEmbeddings, etc.)
     # - TransformersPipeline: Raw HuggingFace pipelines for token classification
@@ -25,7 +25,7 @@ class IModelProvider(Protocol):
     """Protocol for all AI model providers.
 
     This interface defines the contract that all model providers must implement.
-    Concrete implementations (OpenAI, Ollama, Transformers, etc.) inherit from
+    Concrete implementations (Ollama, Transformers, etc.) inherit from
     BaseModelProvider which implements this interface.
     """
 
@@ -34,7 +34,7 @@ class IModelProvider(Protocol):
 
         Returns:
             A model instance. Expected types:
-            - BaseChatModel: LangChain chat models (ChatOpenAI, ChatOllama, etc.)
+            - BaseChatModel: LangChain chat models (e.g., ChatOllama)
             - Embeddings: LangChain embedding models (HuggingFaceEmbeddings, etc.)
             - Pipeline: HuggingFace transformers pipeline for token classification
         """

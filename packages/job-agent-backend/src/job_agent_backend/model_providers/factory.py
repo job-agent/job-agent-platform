@@ -16,6 +16,9 @@ if TYPE_CHECKING:
 class ModelFactory(IModelFactory):
     """Factory class for creating and caching AI model instances."""
 
+    DEFAULT_PROVIDER = "ollama"
+    DEFAULT_MODEL_NAME = "phi3:mini"
+
     def __init__(
         self,
         registry: IModelRegistry,
@@ -83,8 +86,8 @@ class ModelFactory(IModelFactory):
 
         Args:
             model_id: ID of a pre-configured model (e.g., "skill-extraction")
-            provider: Provider type ("openai", "ollama", "transformers")
-            model_name: Model name (e.g., "gpt-4o-mini", "phi3:mini")
+            provider: Provider type ("ollama", "transformers")
+            model_name: Model name (e.g., "phi3:mini")
             temperature: Generation temperature
             **kwargs: Additional provider-specific parameters
 
@@ -105,6 +108,10 @@ class ModelFactory(IModelFactory):
             return self._model_cache[cache_key]
 
         # Create provider on-the-fly
+        if not provider and not model_name:
+            provider = self.DEFAULT_PROVIDER
+            model_name = self.DEFAULT_MODEL_NAME
+
         if not model_name:
             raise ValueError("Either 'model_id' or 'model_name' must be provided")
 

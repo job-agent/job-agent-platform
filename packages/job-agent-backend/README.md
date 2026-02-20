@@ -17,7 +17,7 @@ This package bundles the orchestration logic, supporting services, and workflow 
 ## Requirements
 
 - Python 3.9 or newer
-- `OPENAI_API_KEY` for the `langchain-openai` powered workflow nodes
+- Ollama running locally or reachable via `OLLAMA_BASE_URL` (defaults to `http://localhost:11434`)
 - `DATABASE_URL` when persisting jobs through `jobs-repository`
 - Access to the shared `scrapper-service` dependency (see that package for connection details)
 

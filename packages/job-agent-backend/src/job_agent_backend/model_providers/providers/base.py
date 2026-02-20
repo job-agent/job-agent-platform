@@ -9,7 +9,7 @@ from ..contracts.provider_interface import IModelProvider, ModelInstance
 class BaseModelProvider(IModelProvider):
     """Abstract base class for all AI model providers.
 
-    All provider implementations (OpenAI, Ollama, Transformers, etc.) must inherit
+    All provider implementations (Ollama, Transformers, etc.) must inherit
     from this class and implement the get_model method.
 
     This supports various model types: chat models, embeddings, classifiers, etc.

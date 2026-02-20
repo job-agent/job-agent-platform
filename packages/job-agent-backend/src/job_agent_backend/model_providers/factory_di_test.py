@@ -75,7 +75,7 @@ class TestModelFactoryConstructorAcceptsProviderMap:
         from job_agent_backend.model_providers.contracts import IModelRegistry
 
         mock_registry = MagicMock(spec=IModelRegistry)
-        mock_provider_map: Dict[str, Any] = {"openai": MagicMock}
+        mock_provider_map: Dict[str, Any] = {"ollama": MagicMock}
 
         factory = ModelFactory(registry=mock_registry, provider_map=mock_provider_map)
 
@@ -92,10 +92,10 @@ class TestModelFactoryConstructorAcceptsProviderMap:
         mock_provider_class = MagicMock(return_value=mock_provider_instance)
 
         mock_registry = MagicMock(spec=IModelRegistry)
-        mock_provider_map: Dict[str, Any] = {"openai": mock_provider_class}
+        mock_provider_map: Dict[str, Any] = {"ollama": mock_provider_class}
 
         factory = ModelFactory(registry=mock_registry, provider_map=mock_provider_map)
-        result = factory.get_model(provider="openai", model_name="gpt-4", api_key="test-key")
+        result = factory.get_model(provider="ollama", model_name="phi3:mini")
 
         assert result == mock_model
         mock_provider_class.assert_called_once()
@@ -145,15 +145,37 @@ class TestModelFactoryConstructorAcceptsModelProviderMap:
         mock_provider_class = MagicMock(return_value=mock_provider_instance)
 
         mock_registry = MagicMock(spec=IModelRegistry)
-        mock_provider_map: Dict[str, Any] = {"openai": mock_provider_class}
+        mock_provider_map: Dict[str, Any] = {"ollama": mock_provider_class}
 
         factory = ModelFactory(registry=mock_registry, provider_map=mock_provider_map)
 
-        # gpt-4o-mini should auto-detect to openai based on MODEL_PROVIDER_MAP
-        result = factory.get_model(model_name="gpt-4o-mini", api_key="test-key")
+        # phi3:mini should auto-detect to ollama based on MODEL_PROVIDER_MAP
+        result = factory.get_model(model_name="phi3:mini")
 
         assert result == mock_model
         mock_provider_class.assert_called_once()
+
+    def test_factory_defaults_to_ollama_phi3_mini(self) -> None:
+        """Factory defaults to Ollama phi3:mini when provider/model_name are omitted."""
+        from job_agent_backend.model_providers.factory import ModelFactory
+        from job_agent_backend.model_providers.contracts import IModelRegistry
+
+        mock_model = MagicMock()
+        mock_provider_instance = MagicMock(spec=IModelProvider)
+        mock_provider_instance.get_model.return_value = mock_model
+        mock_provider_class = MagicMock(return_value=mock_provider_instance)
+
+        mock_registry = MagicMock(spec=IModelRegistry)
+        mock_provider_map: Dict[str, Any] = {"ollama": mock_provider_class}
+
+        factory = ModelFactory(registry=mock_registry, provider_map=mock_provider_map)
+        result = factory.get_model()
+
+        assert result == mock_model
+        mock_provider_class.assert_called_once_with(
+            model_name="phi3:mini",
+            temperature=0.0,
+        )
 
     def test_factory_uses_injected_model_provider_map_for_auto_detection(self) -> None:
         """Factory uses injected model_provider_map for provider auto-detection."""
@@ -225,12 +247,12 @@ class TestModelFactoryCachingWithDI:
 
         mock_provider_class = MagicMock(side_effect=create_provider)
         mock_registry = MagicMock(spec=IModelRegistry)
-        mock_provider_map: Dict[str, Any] = {"openai": mock_provider_class}
+        mock_provider_map: Dict[str, Any] = {"ollama": mock_provider_class}
 
         factory = ModelFactory(registry=mock_registry, provider_map=mock_provider_map)
 
-        result1 = factory.get_model(provider="openai", model_name="gpt-4", api_key="key")
-        result2 = factory.get_model(provider="openai", model_name="gpt-4", api_key="key")
+        result1 = factory.get_model(provider="ollama", model_name="phi3:mini")
+        result2 = factory.get_model(provider="ollama", model_name="phi3:mini")
 
         assert result1 is result2
         assert call_count == 1
@@ -250,9 +272,9 @@ class TestModelFactoryHandlesCaseInsensitiveProviderWithDI:
         mock_provider_class = MagicMock(return_value=mock_provider_instance)
 
         mock_registry = MagicMock(spec=IModelRegistry)
-        mock_provider_map: Dict[str, Any] = {"openai": mock_provider_class}
+        mock_provider_map: Dict[str, Any] = {"ollama": mock_provider_class}
 
         factory = ModelFactory(registry=mock_registry, provider_map=mock_provider_map)
-        result = factory.get_model(provider="OPENAI", model_name="gpt-4", api_key="test-key")
+        result = factory.get_model(provider="OLLAMA", model_name="phi3:mini")
 
         assert result == mock_model

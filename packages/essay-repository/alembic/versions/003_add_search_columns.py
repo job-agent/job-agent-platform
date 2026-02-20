@@ -6,7 +6,7 @@ Create Date: 2025-12-21
 
 This migration adds the infrastructure for hybrid search:
 1. Enables pgvector extension for vector similarity search
-2. Adds embedding column (ARRAY of Float, 1536 dimensions for OpenAI)
+2. Adds embedding column (ARRAY of Float for vector embeddings)
 3. Adds search_vector column (TSVECTOR) for full-text search
 4. Creates GIN index on search_vector for fast text search
 5. Creates trigger to auto-populate search_vector on INSERT/UPDATE
@@ -29,7 +29,7 @@ def upgrade() -> None:
     # Enable pgvector extension for vector similarity search
     op.execute("CREATE EXTENSION IF NOT EXISTS vector")
 
-    # Add embedding column for vector search (1536 dimensions for OpenAI embeddings)
+    # Add embedding column for vector search
     op.add_column(
         "essays",
         sa.Column("embedding", ARRAY(sa.Float), nullable=True),

@@ -1,7 +1,7 @@
 """AI model abstraction layer for job-agent-backend.
 
-This package provides a flexible system for working with OpenAI, Ollama,
-and HuggingFace Transformers models through a unified interface.
+This package provides a flexible system for working with Ollama and
+HuggingFace Transformers models through a unified interface.
 
 Example usage:
     from job_agent_backend.container import get_model_factory_instance
@@ -10,7 +10,7 @@ Example usage:
     factory = get_model_factory_instance()
 
     # Create a model on-the-fly by specifying provider and model name
-    model = factory.get_model(provider="openai", model_name="gpt-4o-mini")
+    model = factory.get_model(provider="ollama", model_name="phi3:mini")
     result = model.invoke("Hello!")
 
     # Or use pre-configured models registered in the container
@@ -21,7 +21,6 @@ from .factory import ModelFactory
 from ..contracts.model_factory_interface import IModelFactory
 from .providers import (
     BaseModelProvider,
-    OpenAIProvider,
     TransformersProvider,
     OllamaProvider,
 )
@@ -36,7 +35,6 @@ __all__ = [
     "IModelRegistry",
     "ModelRegistry",
     "BaseModelProvider",
-    "OpenAIProvider",
     "TransformersProvider",
     "OllamaProvider",
 ]

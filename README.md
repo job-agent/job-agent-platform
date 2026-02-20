@@ -197,7 +197,7 @@ Create a `.env` file in the repository root with the following variables:
 
 ### Core Services
 
-- `OPENAI_API_KEY` — Required. API key for OpenAI models used in LangGraph workflows for CV sanitization and job filtering.
+- `OLLAMA_BASE_URL` — Optional. Base URL for Ollama (defaults to `http://localhost:11434` when not set).
 - `JOB_AGENT_BOT_TOKEN` — Required. Token issued by @BotFather to connect your bot to Telegram.
 
 ### Database (PostgreSQL)
@@ -230,8 +230,8 @@ Create a `.env` file in the repository root with the following variables:
 ### Example .env File
 
 ```env
-# OpenAI
-OPENAI_API_KEY=sk-...
+# Ollama
+OLLAMA_BASE_URL=http://localhost:11434
 
 # Telegram
 JOB_AGENT_BOT_TOKEN=1234567890:ABC...
@@ -275,7 +275,7 @@ LANGSMITH_API_KEY=ls__...
 - **Docker & Docker Compose** for running infrastructure (PostgreSQL, RabbitMQ) and optional containerized deployment
 - **PostgreSQL database with pgvector** for persisting job metadata, essay data, and vector embeddings
 - **RabbitMQ** for asynchronous message queuing between services
-- **OpenAI API key** for LangGraph workflows (CV sanitization, job filtering) and text embeddings
+- **Ollama** for local LLM inference used by LangGraph workflows (CV sanitization, job filtering)
 - **Telegram bot token** from [@BotFather](https://t.me/botfather)
 - **Scrapper service** (either mock or custom implementation) running and connected to RabbitMQ
 
@@ -379,7 +379,7 @@ cd scrappers && docker compose up -d
 
 1. **Microservice Architecture** — Decoupled services communicating via RabbitMQ message broker, enabling independent scaling and deployment.
 2. **Job Agent Orchestrator** — Coordinates CV ingestion, job scraping (via RabbitMQ), filtering, and workflow execution.
-3. **LangGraph Workflows** — Modular AI pipelines for PII removal and job relevance evaluation, backed by `langchain-openai` structured outputs.
+3. **LangGraph Workflows** — Modular AI pipelines for PII removal and job relevance evaluation, backed by `langchain-ollama` structured outputs.
 4. **Asynchronous Job Scraping** — RabbitMQ-based request/response pattern enables non-blocking job scraping with timeout handling and error recovery.
 5. **Repositories and Contracts** — Shared abstractions to persist sanitized CVs and relevant job metadata across services.
 6. **Telegram Interface** — Async python-telegram-bot client delivering real-time progress updates and final results to end users.

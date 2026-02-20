@@ -45,7 +45,7 @@ def create_workflow(config: RunnableConfig) -> CompiledStateGraph:
        - If relevant: continues to skill extraction
        - If irrelevant: skips to store_job (stored with is_relevant=False)
     2. extract_must_have_skills & extract_nice_to_have_skills - Run in parallel
-       to extract both types of skills from job description using OpenAI
+       to extract both types of skills from job description using Ollama
        (only for relevant jobs)
     3. store_job - Stores all jobs to the database with is_relevant flag
        - Relevant jobs: stored with extracted skills and is_relevant=True
