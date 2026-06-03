@@ -27,6 +27,7 @@ from telegram_bot.handlers import (
     upload_cv_handler,
 )
 from telegram_bot.di import build_dependencies
+from telegram_bot.error_handler import error_handler
 from telegram_bot.access_control import (
     AccessControlConfig,
     parse_allowed_user_ids,
@@ -132,6 +133,7 @@ class JobAgentBot:
         self.application.bot_data["dependencies"] = self.dependencies
         self.application.bot_data["access_control"] = self.access_control_config
         self.setup_handlers()
+        self.application.add_error_handler(error_handler)
         return self.application
 
     def run(self) -> None:

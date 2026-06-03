@@ -29,6 +29,11 @@ services:
       OTEL_METRICS_EXPORT_INTERVAL: ${OTEL_METRICS_EXPORT_INTERVAL:-60000}
     networks:
       - job-agent-network
+    # Pin reliable resolvers; Docker's embedded DNS can intermittently fail to
+    # resolve external hosts (api.telegram.org) with "Name or service not known".
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     restart: unless-stopped
 
   ollama-puller:

@@ -26,6 +26,13 @@ RUN pip install --no-cache-dir /app/packages/essay-repository
 
 RUN --mount=type=ssh ssh -T git@github.com || true
 
+# Install CPU-only torch first. The default PyPI torch wheel bundles ~1.5GB of
+# CUDA runtime (nvidia_* packages) that this CPU-only service never uses and
+# which makes the build slow and prone to network failures. "2.9.1+cpu"
+# satisfies the backend's "torch>=2.9.1" constraint, so the backend install
+# below reuses it instead of pulling the CUDA build.
+RUN pip install --no-cache-dir "torch>=2.9.1" --index-url https://download.pytorch.org/whl/cpu
+
 COPY packages/job-agent-backend /app/packages/job-agent-backend
 RUN --mount=type=ssh pip install --no-cache-dir /app/packages/job-agent-backend
 
